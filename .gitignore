@@ -1,0 +1,12 @@
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.quarto/
+*_files/
+*.knit.md
+*.tex
+*.aux
+*.log
+*.out
+.DS_Store

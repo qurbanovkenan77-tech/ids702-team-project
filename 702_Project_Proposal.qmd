@@ -1,0 +1,339 @@
+---
+title: "IDS 702 Project Proposal"
+author: "Kanan Gurbanov, Royce Zhang, Tiye Ngachoko"
+format: pdf
+editor: visual
+execute:
+  echo: FALSE
+  message: FALSE
+  warning: FALSE
+---
+
+## Project Proposal/Statistical Analysis Plan
+
+Link to your team's Github Repo: https://github.com/qurbanovkenan77-tech/ids702-team-project
+
+### Dataset Option 1
+
+------------------------------------------------------------------------
+
+Project Title: Study habits and final Portuguese grades
+
+Data citation (use APA formatting or something similar): Cortez, P. (2008). *Student Performance* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T.
+
+Original data collection date (when was the dataset published?): The introductory study was published in 2008; UCI records repository donation on November 26, 2014. The repository documentation consulted does not specify exact fieldwork dates, so we do not equate publication with collection.
+
+Data pull date (when did you download the data you will use?): November 5, 2026. Source: [UCI Student Performance](https://archive.ics.uci.edu/dataset/320/student+performance). We use only the Portuguese-language file, retaining 649 records and 33 original variables.
+
+------------------------------------------------------------------------
+
+#### 1 Research Question
+
+*Write the research question you are interested in investigating in your analysis. Consult [this helpful guide](https://writingcenter.gmu.edu/writing-resources/research-based-writing/how-to-write-a-research-question) for writing a good research question. Go beyond "is there a relationship between X and Y" to incorporate some statistical complexity, e.g., "is there a relationship between X and Y and does this relationship change over time?" You may also want to provide a second RQ as a backup and I can provide feedback on both options. Remember that you are required to use an inferential research question.*
+
+Among students observed in two Portuguese secondary schools, how does mean final Portuguese grade differ across weekly study-time categories, after adjustment for recorded demographic and educational characteristics, and do those differences vary by recorded sex?
+
+The primary inferential target is the joint interaction between study-time category and recorded sex. We will estimate adjusted mean-grade contrasts with 95% confidence intervals and conduct one joint test of the three interaction coefficients at a two-sided 0.05 level. These are associations, not effects of assigning additional study time. The intended stakeholder is a school academic-support coordinator.
+
+#### 2 Study Population
+
+Describe the observation units and how the data were collected.
+
+The observation unit is one student record in the Portuguese-language course file. Data were assembled using school reports and questionnaires at Gabriel Pereira and Mousinho da Silveira secondary schools. We will not concatenate the mathematics file because some students appear in both subject files. This is an observational school-based sample, not a probability sample of all Portuguese students; inference beyond similar students in these schools requires caution. Questionnaires may contain reporting error and unmeasured motivation or resources may confound associations.
+
+#### 3 Outcomes, Exposures, and Additional Variables of Interest
+
+*Add rows as necessary. Use the data dictionary for the coding specifications, e.g., 1=Diagnosed with CHD, 0=No diagnosis*
+
+3.1 Primary Outcome(s)
+
+| Variable Name | Description | Coding specification |
+|---------------|-------------|----------------------|
+| `G3` | Final Portuguese grade | Numeric, 0-20 points; retain zeros pending documentation review. |
+
+3.2 Primary Independent Variable(s)
+
+| Variable Name | Description | Coding specification |
+|---------------|-------------|----------------------|
+| `studytime` | Weekly study time | Factor: 1 = <2 h (reference); 2 = 2-5 h; 3 = 5-10 h; 4 = >10 h. |
+| `sex` | Recorded sex; interaction modifier | F = female (reference), M = male. These are the source's available categories. |
+
+3.3 Additional Variables of Interest (including potential confounders)
+
+| Variable Name | Description | Coding specification |
+|---------------|-------------|----------------------|
+| `age` | Age | Years, centered at 16 in the model. |
+| `school` | School | GP = Gabriel Pereira (reference); MS = Mousinho da Silveira. |
+| `Medu` | Mother's education | Factor: 0 = none (reference); 1 = primary/4th grade; 2 = 5th-9th grade; 3 = secondary; 4 = higher. |
+| `failures` | Previous class failures | Derived indicator: 0 = none (reference), 1 = any positive recorded value; inspect source coding before final analysis. |
+| `G1`, `G2` | Earlier-period grades | 0-20 points; excluded from primary model because they may absorb pathways linking study habits to final grades. |
+
+#### 4 Statistical Analysis Plan
+
+4.1 Exploratory Data Analysis
+
+*Detail how you will investigate the data, including basic characteristics of the outcome and independent variable(s) of interest (e.g., "The outcome is continuous, so we will generate a histogram of the outcome. Then, we will generate a stacked histogram/scatter plot to explore the relationship between the outcome and the independent variable")*
+
+Verify dimensions, types, missingness, grade range, and study-time-by-sex cell sizes. Summarize final grades using the mean, SD, median, range, histogram, and proportion equal to zero. Display grade boxplots by study-time category within recorded sex. Describe age, school, mother's education, and previous failures. These summaries will assess feasibility without fitting a model or choosing predictors by significance.
+
+4.2 Statistical Model (write in mathematical notation and define each term)
+
+We propose multiple linear regression:
+
+$$
+Y_i=\beta_0+\sum_{k=2}^{4}\beta_k S_{ik}+\beta_M M_i
++\sum_{k=2}^{4}\delta_k S_{ik}M_i+\boldsymbol\gamma^T\mathbf Z_i+\epsilon_i.
+$$
+
+Here $Y_i$ is final grade; $S_{ik}$ indicates study-time category $k$ (category 1 is the reference); $M_i=1$ for male and 0 for female; and $\mathbf Z_i$ contains age centered at 16, school indicator, four mother's-education indicators, and any previous failure. The intercept is the mean for the reference profile at age 16. Each $\beta_k$ compares category $k$ with <2 hours among females; $\beta_M$ is the male-female difference in the reference study category; $\delta_k$ is the difference between the male and female study-category contrasts. We will jointly test $H_0:\delta_2=\delta_3=\delta_4=0$ and report sex-specific adjusted contrasts. All interaction main effects stay in the model.
+
+4.2 Rationale for the statistical model (why are you choosing to use this type of model? What about your data structure/characteristics are you accommodating with this model type?)
+
+The target is a difference in mean grade points. Linear regression gives directly interpretable adjusted differences. Study time is categorical to avoid assuming equal spacing between its intervals. School is a fixed effect: two schools are insufficient for dependable school-cluster robust inference. The model's inference is conditional on these schools and assumes remaining student errors are independent; unrecorded classroom clustering is a limitation.
+
+4.3 Model Assumptions
+
+Conditional mean structure is adequate; predictors are not perfectly collinear; students have sufficient overlap across study/sex cells; and observations have finite error variance. Conventional small-sample tests also require appropriate error-distribution assumptions. The bounded outcome, grade zeros, and unequal residual variance may challenge ordinary normal-error inference. No causal exchangeability assumption is claimed.
+
+4.4 Model Assessment (how will you assess the assumptions and model performance?)
+
+At the final-report stage, inspect residual-versus-fitted and Q-Q plots, residual variance by study/sex group, leverage, Cook's distance, and design-matrix rank. Use HC3 heteroskedasticity-robust standard errors and a corresponding joint Wald test for the interaction. Report adjusted contrasts and 95% intervals, adjusted $R^2$, and residual RMSE, emphasizing estimation rather than prediction. Check fitted values against the 0-20 scale. If serious boundedness or zero-grade issues arise, discuss an ordinal-outcome sensitivity analysis; report any zero-grade exclusion only as a labeled sensitivity analysis, not the primary result. Avoid unsupported conclusions from sparse cells. Confirm missingness first; if present, report complete-case losses and consider multiple imputation if warranted. No models are fitted for this proposal.
+
+\newpage
+
+#### Exploratory Data Analysis
+
+*First, provide a snapshot of the data using the glimpse function or something similar. Then, present your EDA according to your SAP above. At minimum, you should present basic characteristics of your outcome alone (descriptive statistics and a plot) and at least one key relationship of interest, but the EDA should not exceed 3 pages. It may be useful to present a "Table 1" that gives descriptive statistics for several variables of interest. You are not required to complete data cleaning for the EDA.*
+
+```{r}
+#| label: setup
+#| include: false
+library(knitr)
+opts_chunk$set(fig.width=6.6, fig.height=2.8, fig.align="center", dpi=180)
+options(width=90)
+student <- read.csv("data/raw/student-por.csv", sep=";", stringsAsFactors=FALSE)
+bike <- read.csv("data/raw/day.csv", stringsAsFactors=FALSE)
+stopifnot(nrow(student)==649L, ncol(student)==33L,
+          nrow(bike)==731L, ncol(bike)==16L)
+student$study <- factor(student$studytime, levels=1:4,
+                       labels=c("<2 h", "2-5 h", "5-10 h", ">10 h"))
+student$sex_label <- factor(student$sex, levels=c("F","M"), labels=c("Female","Male"))
+student$prior_failure <- factor(ifelse(student$failures>0,"Yes","No"))
+bike$date <- as.Date(bike$dteday)
+bike$work <- factor(bike$workingday, levels=0:1, labels=c("Non-working day","Working day"))
+summary_row <- function(x) c(N=length(x), Mean=mean(x), SD=sd(x),
+  Min=min(x), Median=median(x), Max=max(x))
+par_defaults <- function() par(mar=c(4,4,1,1), las=1, col.axis="#333333",
+                               col.lab="#222222", cex=0.9)
+```
+
+**Data snapshot.** The original file has `r nrow(student)` student records and 33 original variables. The following compact snapshot shows variables used in the proposal; all original variables remain in the local file.
+
+```{r}
+#| label: student-snapshot
+str(student[c("school","sex","age","studytime","Medu","failures","G3")], vec.len=2)
+```
+
+```{r}
+#| label: student-summary
+kable(rbind("Final grade (points)"=summary_row(student$G3),
+            "Age (years)"=summary_row(student$age)), digits=2,
+      caption="Student outcome and age: descriptive statistics.")
+```
+
+There are `r sum(is.na(student))` missing cells in the original variables; `r sum(student$G3==0)` students (`r round(100*mean(student$G3==0),1)`%) have a final grade of zero. A zero is an observed grade value, not an automatically missing value. The two schools contribute `r sum(student$school=='GP')` and `r sum(student$school=='MS')` records, respectively. Any previous class failure is recorded for `r sum(student$failures>0)` students.
+
+```{r}
+#| label: student-hist
+#| fig-cap: "Distribution of final Portuguese grades (0-20 points)."
+par_defaults()
+hist(student$G3, breaks=seq(-0.5,20.5,1), col="#307F91", border="white",
+     main="", xlab="Final Portuguese grade (points)", ylab="Students", xlim=c(0,20))
+```
+
+**Key relationship and interaction feasibility.** Study time is measured in intervals, so the plot compares groups without assuming a linear dose-response.
+
+```{r}
+#| label: student-cells
+kable(as.data.frame.matrix(table(student$study, student$sex_label)),
+      caption="Student counts by weekly study time and recorded sex.")
+```
+
+```{r}
+#| label: student-relationship
+#| fig-height: 3.6
+#| fig-cap: "Unadjusted final grade by study time, shown separately by recorded sex. Boxes show medians and quartiles."
+par(mfrow=c(1,2), mar=c(4,4,2,1), las=1, cex=0.9)
+for (s in levels(student$sex_label)) {
+  d <- student[student$sex_label==s,]
+  boxplot(G3~study, data=d, col="#8CBFC5", ylim=c(0,20),
+          main=s, xlab="Weekly study time", ylab="Final grade (points)")
+}
+```
+
+**Interpretation for the plan.** The highest study-time category has only `r sum(student$studytime==4)` records, so sex-specific estimates in that category may be imprecise. Distributional overlap and possible confounding prevent the boxplots from establishing an independent association or an interaction. The observed zero grades motivate a documentation check and sensitivity analysis. Formal inference is reserved for the final analysis.
+
+\newpage
+
+### Dataset Option 2
+
+------------------------------------------------------------------------
+
+Project Title: Temperature and daily bike-sharing demand
+
+Data citation (use APA formatting or something similar): Fanaee-T, H. (2013). *Bike Sharing* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894.
+
+Original data collection date (when was the dataset published?): Daily records cover January 1, 2011-December 31, 2012; UCI records repository donation on December 19, 2013.
+
+Data pull date (when did you download the data you will use?): November 5, 2026. Source: [UCI Bike Sharing](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset). We use the daily file, with 731 days and 16 original variables, rather than hourly data.
+
+------------------------------------------------------------------------
+
+#### 1 Research Question
+
+*Write the research question you are interested in investigating in your analysis. Consult [this helpful guide](https://writingcenter.gmu.edu/writing-resources/research-based-writing/how-to-write-a-research-question) for writing a good research question. Go beyond "is there a relationship between X and Y" to incorporate some statistical complexity, e.g., "is there a relationship between X and Y and does this relationship change over time?" You may also want to provide a second RQ as a backup and I can provide feedback on both options. Remember that you are required to use an inferential research question.*
+
+During 2011-2012 in the Capital Bikeshare system, how is normalized daily temperature associated with expected daily rental counts after adjustment for seasonality, year, weather, humidity, and wind speed, and does that association differ between working and non-working days?
+
+The primary inferential target is a temperature-by-working-day interaction. We will report adjusted rental-count ratios and 95% confidence intervals for a 0.1-unit increase in normalized temperature, separately by working-day status. This observational question concerns aggregate demand, not individual ridership or the causal effect of weather. The stakeholder is a bike-sharing operations manager.
+
+#### 2 Study Population
+
+Describe the observation units and how the data were collected.
+
+The unit is one calendar day. The data aggregate rental-system records and associated calendar and weather information. Consecutive days are not an independent random sample. We target the historical system under comparable observed conditions; network growth, fleet availability, special events, and weather measurement limitations may affect interpretation. Observed rentals measure realized use rather than all unmet demand.
+
+#### 3 Outcomes, Exposures, and Additional Variables of Interest
+
+*Add rows as necessary. Use the data dictionary for the coding specifications, e.g., 1=Diagnosed with CHD, 0=No diagnosis*
+
+3.1 Primary Outcome(s)
+
+| Variable Name | Description | Coding specification |
+|---------------|-------------|----------------------|
+| `cnt` | Total daily rentals | Nonnegative integer count; includes casual and registered users. |
+
+3.2 Primary Independent Variable(s)
+
+| Variable Name | Description | Coding specification |
+|---------------|-------------|----------------------|
+| `temp` | Normalized daily temperature | Numeric source scale, approximately 0-1; centered at 0.5. Keep normalized units to avoid ambiguous daily Celsius conversion. |
+| `workingday` | Working-day status | 1 = neither weekend nor holiday; 0 = weekend or holiday (reference). |
+
+3.3 Additional Variables of Interest (including potential confounders)
+
+| Variable Name | Description | Coding specification |
+|---------------|-------------|----------------------|
+| `yr`, `mnth` | Year and month | Year: 0 = 2011, 1 = 2012. Month factor: 1-12, January reference. |
+| `weathersit` | Weather category | 1 = clear/few clouds (reference); 2 = mist/cloudy; 3 = light rain/snow; 4 = severe weather, if observed. |
+| `hum`, `windspeed` | Humidity and wind | Source normalized numeric values (humidity divided by 100; wind speed divided by 67). |
+| `dteday` | Calendar date | ISO date, used for ordering, time plots, and temporal diagnostics. |
+| `casual`, `registered` | Component rental counts | Excluded as predictors because they sum to the outcome. |
+| `atemp`, `season` | Related weather/calendar measures | Excluded from the primary model to reduce redundancy with temperature and month. |
+
+#### 4 Statistical Analysis Plan
+
+4.1 Exploratory Data Analysis
+
+*Detail how you will investigate the data, including basic characteristics of the outcome and independent variable(s) of interest (e.g., "The outcome is continuous, so we will generate a histogram of the outcome. Then, we will generate a stacked histogram/scatter plot to explore the relationship between the outcome and the independent variable")*
+
+Verify one record per date, complete date coverage, dimensions, missingness, ranges, and weather-category frequencies. Summarize the outcome distribution and compare its mean and variance descriptively. Plot rentals over time and temperature against rentals by working-day status. Inspect temperature overlap across working-day groups. A marginal variance greater than the mean alone does not prove conditional overdispersion.
+
+4.2 Statistical Model (write in mathematical notation and define each term)
+
+We propose a negative-binomial mean model with a log link:
+
+$$
+Y_t\sim\operatorname{NB}(\mu_t,\theta),\qquad
+\operatorname{Var}(Y_t\mid\mathbf X_t)=\mu_t+\mu_t^2/\theta,
+$$
+$$
+\log(\mu_t)=\beta_0+\beta_T T_t+\beta_W W_t+
+\beta_{TW}T_tW_t+\boldsymbol\gamma^T\mathbf Z_t.
+$$
+
+$Y_t$ is daily rentals, $\mu_t$ their conditional mean, $\theta>0$ the dispersion parameter, $T_t$ normalized temperature minus 0.5, and $W_t$ working-day status. $\mathbf Z_t$ contains year, 11 month indicators, observed nonreference weather indicators, humidity, and wind speed. The intercept refers to a non-working day in January 2011 with clear weather, temperature 0.5, and humidity/wind zero; it is a model baseline rather than a typical day. For a 0.1-unit temperature increase, the rental-count ratio is $\exp(0.1\beta_T)$ on non-working days and $\exp\{0.1(\beta_T+\beta_{TW})\}$ on working days. Test $H_0:\beta_{TW}=0$; the ratio of these count ratios is $\exp(0.1\beta_{TW})$. Each observation covers one day, so no unequal-duration offset is required.
+
+4.2 Rationale for the statistical model (why are you choosing to use this type of model? What about your data structure/characteristics are you accommodating with this model type?)
+
+Rental counts can show extra-Poisson variability. A negative-binomial model accommodates that variability and yields positive expected counts. Month and year capture broad seasonal and between-year differences. Negative-binomial dispersion does not resolve serial dependence; the working model's independence-based standard errors will not be relied on if residual autocorrelation remains.
+
+4.3 Model Assumptions
+
+The conditional log mean is adequately specified; the negative-binomial variance is reasonable; the design has full rank; there is sufficient temperature overlap within calendar/weather strata; and counts and covariates are measured consistently. Standard model-based inference additionally assumes conditional independence, which is questionable for daily records. System expansion and unmeasured events limit attribution.
+
+4.4 Model Assessment (how will you assess the assumptions and model performance?)
+
+In the final report, inspect Pearson/deviance residuals against fitted values, temperature, and date; assess dispersion, extreme days, residual autocorrelation, and collinearity. Compare the mean structure with a natural-spline temperature sensitivity model, interacting its basis with working-day status and using a joint interaction test. For the primary interaction, use moving-block bootstrap inference (initially 14-day blocks, with 7- and 28-day sensitivity checks) to accommodate short-range dependence, subject to adequate detrending and stable residual structure. Report uncertainty and the limitations of only two years of data. If dependence remains strong or nonstationary, revise the temporal model with instructor input. Use chronological holdout checks of mean absolute error and calibration as secondary assessments; inference remains primary. Report missingness and exclusions explicitly. No models are fitted for this proposal.
+
+\newpage
+
+#### Exploratory Data Analysis
+
+*First, provide a snapshot of the data using the glimpse function or something similar. Then, present your EDA according to your SAP above. At minimum, you should present basic characteristics of your outcome alone (descriptive statistics and a plot) and at least one key relationship of interest, but the EDA should not exceed 3 pages. It may be useful to present a "Table 1" that gives descriptive statistics for several variables of interest. You are not required to complete data cleaning for the EDA.*
+
+**Data snapshot.** The original daily file contains `r nrow(bike)` rows and `r 16` variables; selected fields are shown below. Derived date and working-day labels do not change the original eligibility count.
+
+```{r}
+#| label: bike-snapshot
+str(bike[c("dteday","cnt","temp","workingday","yr","weathersit","hum","windspeed")], vec.len=2)
+```
+
+```{r}
+#| label: bike-summary
+kable(rbind("Daily rentals"=summary_row(bike$cnt),
+            "Temperature (normalized)"=summary_row(bike$temp)), digits=2,
+      caption="Bike-sharing outcome and exposure: descriptive statistics.")
+```
+
+The source variables contain `r sum(is.na(bike[,1:16]))` missing cells. There are `r sum(duplicated(bike$date))` duplicated dates and `r length(setdiff(seq(min(bike$date),max(bike$date),by='day'),bike$date))` missing dates in the observed span. The marginal count variance is `r format(round(var(bike$cnt)),big.mark=',')`, compared with a mean of `r round(mean(bike$cnt),1)`; conditional overdispersion remains to be assessed after modeling.
+
+```{r}
+#| label: bike-hist
+#| fig-cap: "Distribution of daily rentals across 731 calendar days."
+par_defaults()
+hist(bike$cnt, breaks=20, col="#307F91", border="white", main="",
+     xlab="Daily rentals (count)", ylab="Days")
+```
+
+```{r}
+#| label: bike-group-counts
+kable(as.data.frame.matrix(table(bike$work, bike$weathersit)),
+ caption="Days by working-day status and observed weather code (1 = clear, 2 = mist, 3 = light rain/snow).")
+```
+
+```{r}
+#| label: bike-relationship
+#| fig-height: 3.0
+#| fig-cap: "Unadjusted temperature-rental relationship by working-day status. No trend model is fitted."
+par_defaults()
+plot(bike$temp, bike$cnt, pch=16, cex=0.55,
+ col=ifelse(bike$workingday==1,adjustcolor("#307F91",0.5),adjustcolor("#BD6A36",0.5)),
+ xlab="Daily temperature (normalized)", ylab="Daily rentals (count)")
+legend("topleft",legend=levels(bike$work),col=c("#BD6A36","#307F91"),pch=16,bty="n",cex=0.8)
+```
+
+```{r}
+#| label: bike-time
+#| fig-height: 2.4
+#| fig-cap: "Daily rentals over time, showing why calendar structure and temporal diagnostics matter."
+par_defaults()
+plot(bike$date,bike$cnt,type="l",col="#307F91",xlab="Date",ylab="Daily rentals")
+```
+
+**Interpretation for the plan.** Demand varies across the temperature range and calendar time, so a pooled bivariate association would mix weather, seasonality, and system changes. Working-day groups overlap in temperature, but weather code 3 is relatively sparse and code 4 is absent. The proposed analysis will retain only observed weather levels and quantify uncertainty without treating these plots as evidence of a significant interaction.
+
+## Team Charter
+
+1.  When will you meet as a team to work on the project components? Will these meetings be held in person or virtually?
+
+    Proposed, pending team agreement: two 45-minute virtual meetings per week at times selected by all three members. Hold a proposal review on November 8 before the 11:59 PM deadline; verify the course time zone. Every member will contribute to data review, EDA, analysis planning, and writing.
+
+2.  What is your group policy on missing team meetings (e.g., how much advance notice should be provided)?
+
+    Proposed, pending team agreement: provide at least 24 hours of notice when possible; emergencies are exempt. Read meeting notes and post a progress update within 24 hours after a missed meeting. Discuss repeated missed commitments directly and ask the instructor for help if needed.
+
+3.  How will your team communicate (email, Slack, text messages)? What is your policy on appropriate response time (within a certain number of hours? Nights/weekends?)?
+
+    Proposed, pending team agreement: use group text for quick coordination, email for longer decisions, and GitHub issues for tasks. Acknowledge messages within 24 hours on weekdays and 48 hours on weekends, with no routine overnight response expected. Agree on deadline-related check-ins and choose one Canvas uploader; all three members review the final proposal before submission.
+
