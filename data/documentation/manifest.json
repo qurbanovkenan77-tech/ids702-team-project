@@ -8,10 +8,11 @@
       "sha256": "a7594a11d7771c0efe1a740824e0e833da9c4cad07c39a9766a874575563fb3f"
     },
     {
-      "file": "data/raw/day.csv",
-      "download": "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip",
-      "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. https://doi.org/10.24432/C5W894",
-      "sha256": "a6bcf826782d3c0fbfdcbeead17cd0884185a0dafe8ff10cd48a874ee7ba18be"
+      "file": "data/raw/drug_consumption.data",
+      "download": "https://archive.ics.uci.edu/static/public/373/drug+consumption+quantified.zip",
+      "download_date": "2026-11-05",
+      "citation": "Fehrman, E., Egan, V., & Mirkes, E. (2015). Drug Consumption (Quantified). https://doi.org/10.24432/C5TC7S",
+      "sha256": "90b8cf500b07ad455baf9fe1dc519998c75a1df6d87f6bd7069176f0826ea8c1"
     }
   ]
 }

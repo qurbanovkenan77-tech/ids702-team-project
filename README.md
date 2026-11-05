@@ -1,38 +1,16 @@
-# IDS 702 proposal — original template structure
+# IDS 702 project proposal
 
 Team: Kanan Gurbanov, Royce Zhang, Tiye Ngachoko.
 
-Open `IDS702_Proposal.Rproj` in RStudio, then open `702_Project_Proposal.qmd`. All EDA code is R and lives in that QMD. The supplied template's YAML format, headings, numbering (including the duplicate 4.2), section order, instructions, and table headers are preserved. Responses and required EDA chunks have been inserted where needed.
+Repository: https://github.com/qurbanovkenan77-tech/ids702-team-project
 
-## Data included
+Open `IDS702_Proposal.Rproj` in RStudio, then open `702_Project_Proposal.qmd`. All R code is in the QMD. Keep the `data` folder beside it.
 
-- `data/raw/student-por.csv`: 649 student records, 33 original variables. Original source: https://archive.ics.uci.edu/dataset/320/student+performance
-- `data/raw/day.csv`: 731 daily bike-sharing records, 16 original variables. Original source: https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset
-- `data/documentation/`: original dictionaries and download provenance with SHA-256 hashes.
+- Option 1: UCI Student Performance, Portuguese-course file.
+- Option 2: UCI Drug Consumption (Quantified), replacing Bike Sharing.
 
-Both are UCI datasets. UCI was not one of the instructor's suggested sources, but the assignment permits other sources. You chose to retain these two datasets. Confirm neither was used in class before submission. The proposal contains descriptive EDA and planned models; no models have been fitted. The charter answers are proposed agreements for team review.
+Option 2 plans multiple linear regression with seven personality measures, age group, education, recorded gender, and sensation-seeking-by-gender and impulsivity-by-gender interactions. Its outcome is the number of 14 selected drug types used in the past year. The proposal defines the count and its limitations. No models have been fitted.
 
-## Render after reviewing
+The original template structure is retained. The previous page-break typo and missing study-time axis label are corrected. Review the proposed team charter, verify neither dataset was used in class, and arrange access for teammates and the instructor because the repository is private.
 
-Keep the QMD and `data` folder together. Click Render in RStudio, double-click `render.command`, or run:
-
-```sh
-quarto render 702_Project_Proposal.qmd --to pdf
-```
-
-The only R package used by the EDA is `knitr`. If needed: `install.packages("knitr")`. A PDF render also requires Quarto and a TeX installation. The current QMD preserves `format: pdf` exactly as in the supplied template. No newly rendered PDF is included in this revised ZIP. Any PDF left in the earlier working folder is the previous layout, not this revised QMD.
-
-## GitHub repository
-
-https://github.com/qurbanovkenan77-tech/ids702-team-project
-
-The repository is private. The owner must invite teammates and the instructor as needed using their GitHub usernames. All analysis code is in the QMD; data files are in `data/raw/`.
-
-## Final checks
-
-- Review both research questions and the statistical plans.
-- Confirm class eligibility of the two datasets.
-- Agree on meeting times, attendance policy, communication channel, and uploader.
-- Verify that teammates and the instructor have repository access.
-- Render and inspect the PDF, confirming that EDA is at most three pages per option.
-- Submit one proposal for the correct Canvas group by November 8, 11:59 PM, verifying the course time zone.
+Render after review with RStudio's Render button or `quarto render 702_Project_Proposal.qmd --to pdf`. The R code uses `knitr`; PDF rendering also requires Quarto and TeX. Original data and source notes are in `data/raw` and `data/documentation`.
