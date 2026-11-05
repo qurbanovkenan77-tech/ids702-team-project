@@ -1,0 +1,17 @@
+{
+  "download_date": "2026-11-05",
+  "sources": [
+    {
+      "file": "data/raw/student-por.csv",
+      "download": "https://archive.ics.uci.edu/static/public/320/student+performance.zip",
+      "citation": "Cortez, P. (2008). Student Performance [Dataset]. https://doi.org/10.24432/C5TG7T",
+      "sha256": "a7594a11d7771c0efe1a740824e0e833da9c4cad07c39a9766a874575563fb3f"
+    },
+    {
+      "file": "data/raw/day.csv",
+      "download": "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip",
+      "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. https://doi.org/10.24432/C5W894",
+      "sha256": "a6bcf826782d3c0fbfdcbeead17cd0884185a0dafe8ff10cd48a874ee7ba18be"
+    }
+  ]
+}
