@@ -1,7 +1,10 @@
 ---
 title: "IDS 702 Project Proposal"
 author: "Kanan Gurbanov, Royce Zhang, Tiye Ngachoko"
-format: pdf
+format:
+  pdf:
+    pdf-engine: xelatex
+    colorlinks: true
 editor: visual
 execute:
   echo: FALSE
@@ -11,7 +14,7 @@ execute:
 
 ## Project Proposal/Statistical Analysis Plan
 
-Link to your team's Github Repo: https://github.com/qurbanovkenan77-tech/ids702-team-project
+Link to your team's Github Repo: [Our GitHub repository](https://github.com/qurbanovkenan77-tech/ids702-team-project)
 
 ### Dataset Option 1
 
@@ -19,7 +22,7 @@ Link to your team's Github Repo: https://github.com/qurbanovkenan77-tech/ids702-
 
 Project Title: Study habits and final Portuguese grades
 
-Data citation (use APA formatting or something similar): Cortez, P. (2008). *Student Performance* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T.
+Data citation (use APA formatting or something similar): Cortez, P. (2008). *Student Performance* \[Dataset\]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T.
 
 Original data collection date (when was the dataset published?): The study was published in 2008, and the dataset was added to UCI on November 26, 2014. Exact collection dates are not given in the documentation consulted.
 
@@ -45,21 +48,21 @@ Each observation is one student taking Portuguese. The dataset has 649 students 
 
 3.1 Primary Outcome(s)
 
-| Variable Name | Description | Coding specification |
-|---------------|-------------|----------------------|
-| `G3` | Final Portuguese grade | Numeric, 0-20 points. |
+| Variable Name | Description            | Coding specification  |
+|---------------|------------------------|-----------------------|
+| `G3`          | Final Portuguese grade | Numeric, 0-20 points. |
 
 3.2 Primary Independent Variable(s)
 
 | Variable Name | Description | Coding specification |
-|---------------|-------------|----------------------|
-| `studytime` | Weekly study time | Factor: 1 = <2 h (reference); 2 = 2-5 h; 3 = 5-10 h; 4 = >10 h. |
+|----------------------|-------------------|-------------------------------|
+| `studytime` | Weekly study time | Factor: 1 = \<2 h (reference); 2 = 2-5 h; 3 = 5-10 h; 4 = \>10 h. |
 | `sex` | Recorded sex; interaction modifier | F = female (reference), M = male. |
 
 3.3 Additional Variables of Interest (including potential confounders)
 
 | Variable Name | Description | Coding specification |
-|---------------|-------------|----------------------|
+|----------------------|-------------------|-------------------------------|
 | `age` | Age | Years, centered at 16 in the model. |
 | `school` | School | GP = Gabriel Pereira (reference); MS = Mousinho da Silveira. |
 | `Medu` | Mother's education | Factor: 0 = none (reference); 1 = primary/4th grade; 2 = 5th-9th grade; 3 = secondary; 4 = higher. |
@@ -105,7 +108,12 @@ We will check residual-versus-fitted and Q-Q plots, influential observations, an
 ```{r}
 #| label: setup
 #| include: false
-library(knitr)
+# In RStudio, Run All should use this document's folder.
+if (interactive() && requireNamespace("rstudioapi", quietly=TRUE) &&
+    rstudioapi::isAvailable()) {
+  document_path <- rstudioapi::getSourceEditorContext()$path
+  if (nzchar(document_path)) setwd(dirname(document_path))
+}
 
 # Read the student data and label the study-time groups.
 student <- read.csv("data/raw/student-por.csv", sep=";")
@@ -133,7 +141,7 @@ grade_summary <- data.frame(
   Minimum = min(student$G3),
   Maximum = max(student$G3)
 )
-kable(grade_summary, digits=2, caption="Summary of final Portuguese grades.")
+knitr::kable(grade_summary, digits=2, caption="Summary of final Portuguese grades.")
 ```
 
 There are `r sum(is.na(student[, 1:33]))` missing values and `r sum(student$G3==0)` zero final grades. We will retain these zero grades.
@@ -151,7 +159,7 @@ The table and boxplots compare study-time groups by recorded sex.
 
 ```{r}
 #| label: student-cells
-kable(table(student$study, student$sex_label),
+knitr::kable(table(student$study, student$sex_label),
       caption="Student counts by weekly study time and recorded sex.")
 ```
 
@@ -175,7 +183,6 @@ par(mfrow=c(1, 1))
 
 Grades overlap across study-time groups. The highest study-time group has only `r sum(student$studytime==4)` students, so estimates for this group may be less precise. These plots do not establish a causal relationship.
 
-
 \newpage
 
 ### Dataset Option 2
@@ -184,7 +191,7 @@ Grades overlap across study-time groups. The highest study-time group has only `
 
 Project Title: Personality traits and past-year drug use
 
-Data citation (use APA formatting or something similar): Fehrman, E., Egan, V., & Mirkes, E. (2015). *Drug Consumption (Quantified)* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TC7S.
+Data citation (use APA formatting or something similar): Fehrman, E., Egan, V., & Mirkes, E. (2015). *Drug Consumption (Quantified)* \[Dataset\]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TC7S.
 
 Original data collection date (when was the dataset published?): Data were collected from March 2011 to March 2012. The introductory paper appeared in 2015, and the dataset was added to UCI on October 16, 2016.
 
@@ -215,7 +222,7 @@ The file contains 1,885 respondents. We will exclude the 8 who reported any use 
 3.1 Primary Outcome(s)
 
 | Variable Name | Description | Coding specification |
-|---------------|-------------|----------------------|
+|----------------------|-------------------|-------------------------------|
 | `past_year_count` (derived) | Number of 14 selected drug types used in the past year | For each selected substance, CL3-CL6 = 1 and CL0-CL2 = 0; sum across substances. Possible range: 0-14. |
 
 The 14 substances are amphetamines, amyl nitrite, benzodiazepines, cannabis, cocaine, crack, ecstasy, heroin, ketamine, legal highs, LSD, methadone, magic mushrooms, and volatile substances. Alcohol, caffeine, chocolate, nicotine, and the fictitious Semeron are excluded from this outcome. `Meth` means **methadone**, not methamphetamine.
@@ -225,7 +232,7 @@ The original recency categories are CL0 = never; CL1 = over a decade ago; CL2 = 
 3.2 Primary Independent Variable(s)
 
 | Variable Name | Description | Coding specification |
-|---------------|-------------|----------------------|
+|----------------------|-------------------|-------------------------------|
 | `Nscore`, `Escore`, `Oscore`, `Ascore`, `Cscore` | Neuroticism, extraversion, openness, agreeableness, and conscientiousness | Use the supplied numeric scores. Higher values indicate more of the trait. |
 | `Impulsive` | Impulsivity | Use the supplied numeric score. |
 | `SS` | Sensation seeking | Use the supplied numeric score. |
@@ -234,12 +241,12 @@ The original recency categories are CL0 = never; CL1 = over a decade ago; CL2 = 
 3.3 Additional Variables of Interest (including potential confounders)
 
 | Variable Name | Description | Coding specification |
-|---------------|-------------|----------------------|
+|----------------------|-------------------|-------------------------------|
 | `Age` | Age group | Factor: -0.95197 = 18-24 (reference); -0.07854 = 25-34; 0.49788 = 35-44; 1.09449 = 45-54; 1.82213 = 55-64; 2.59171 = 65+. |
 | `Education` | Education level | Factor: -2.43591 = left school before 16 (reference); -1.73790 = at 16; -1.43719 = at 17; -1.22751 = at 18; -0.61113 = some college, no qualification; -0.05921 = professional certificate/diploma; 0.45468 = university degree; 1.16365 = master's; 1.98437 = doctorate. |
 | `Semer` | Fictitious-drug validity item | Keep respondents with CL0; exclude any other response. Not a predictor. |
 
-Age and education will be treated as categories rather than years or equally spaced numeric values. Other factors, such as country of residence, could still confound the associations.
+Age and education will be converted to factors when we fit the final model, rather than treated as years or equally spaced numeric values. Other factors, such as country of residence, could still confound the associations.
 
 #### 4 Statistical Analysis Plan
 
@@ -282,9 +289,9 @@ We will check residual plots, a Q-Q plot, unusual observations, and whether pred
 *First, provide a snapshot of the data using the glimpse function or something similar. Then, present your EDA according to your SAP above. At minimum, you should present basic characteristics of your outcome alone (descriptive statistics and a plot) and at least one key relationship of interest, but the EDA should not exceed 3 pages. It may be useful to present a "Table 1" that gives descriptive statistics for several variables of interest. You are not required to complete data cleaning for the EDA.*
 
 ```{r}
-#| label: drug-setup
+#| label: drug-read
 #| include: false
-# The original file has no header, so add the documented column names.
+# Add names because the source file has no header.
 column_names <- c("ID", "Age", "Gender", "Education", "Country", "Ethnicity",
                   "Nscore", "Escore", "Oscore", "Ascore", "Cscore", "Impulsive", "SS",
                   "Alcohol", "Amphet", "Amyl", "Benzos", "Caff", "Cannabis", "Choc",
@@ -292,33 +299,27 @@ column_names <- c("ID", "Age", "Gender", "Education", "Country", "Ethnicity",
                   "Meth", "Mushrooms", "Nicotine", "Semer", "VSA")
 drug_raw <- read.csv("data/raw/drug_consumption.data", header=FALSE,
                      col.names=column_names, stringsAsFactors=FALSE)
+```
 
-# Remove respondents who reported the fictitious drug.
+```{r}
+#| label: drug-count
+#| include: false
+# Keep valid responses and count drug types used in the past year.
 drug <- subset(drug_raw, Semer=="CL0")
-
-# Count selected drugs used in the last year (CL3, CL4, CL5, or CL6).
 selected_drugs <- c("Amphet", "Amyl", "Benzos", "Cannabis", "Coke", "Crack", "Ecstasy",
                     "Heroin", "Ketamine", "Legalh", "LSD", "Meth", "Mushrooms", "VSA")
 recent <- c("CL3", "CL4", "CL5", "CL6")
 drug$past_year_count <- 0
-
-for (drug_name in selected_drugs) {
-  # Select one drug column and check whether it was used in the past year.
-  used_in_last_year <- drug[[drug_name]] %in% recent
-  drug$past_year_count <- drug$past_year_count + used_in_last_year
+for (name in selected_drugs) {
+  drug$past_year_count <- drug$past_year_count + (drug[[name]] %in% recent)
 }
+```
 
-# Give the demographic codes readable labels.
+```{r}
+#| label: drug-gender
+#| include: false
 drug$gender <- factor(drug$Gender, levels=c(0.48246, -0.48246),
                       labels=c("Female", "Male"))
-drug$age_group <- factor(drug$Age,
-  levels=c(-0.95197, -0.07854, 0.49788, 1.09449, 1.82213, 2.59171),
-  labels=c("18-24", "25-34", "35-44", "45-54", "55-64", "65+"))
-drug$education <- factor(drug$Education,
-  levels=c(-2.43591, -1.73790, -1.43719, -1.22751, -0.61113, -0.05921,
-           0.45468, 1.16365, 1.98437),
-  labels=c("Before 16", "At 16", "At 17", "At 18", "Some college", "Professional",
-           "University", "Master's", "Doctorate"))
 ```
 
 The source file has `r nrow(drug_raw)` respondents and 32 variables, with `r sum(is.na(drug_raw))` missing values. Excluding `r nrow(drug_raw)-nrow(drug)` respondents who reported Semeron use leaves `r nrow(drug)` respondents. A snapshot of selected analysis variables follows.
@@ -326,7 +327,7 @@ The source file has `r nrow(drug_raw)` respondents and 32 variables, with `r sum
 ```{r}
 #| label: drug-snapshot
 str(drug[c("past_year_count", "Nscore", "Escore", "Oscore", "Ascore", "Cscore",
-           "Impulsive", "SS", "age_group", "education", "gender")], vec.len=1)
+           "Impulsive", "SS", "Age", "Education", "gender")], vec.len=1)
 ```
 
 ```{r}
@@ -340,7 +341,7 @@ drug_summary <- data.frame(
   Minimum = min(drug$past_year_count),
   Maximum = max(drug$past_year_count)
 )
-kable(drug_summary, digits=2, caption="Summary of past-year drug-type counts.")
+knitr::kable(drug_summary, digits=2, caption="Summary of past-year drug-type counts.")
 ```
 
 ```{r}
@@ -379,4 +380,3 @@ legend("topleft", legend=c("Female", "Male"), col=c("blue", "red"), pch=1)
 3.  How will your team communicate (email, Slack, text messages)? What is your policy on appropriate response time (within a certain number of hours? Nights/weekends?)?
 
     Proposed for team agreement: use a group text for quick updates and email for longer discussions. Respond within 24 hours on weekdays and 48 hours on weekends; overnight replies are not expected.
-
