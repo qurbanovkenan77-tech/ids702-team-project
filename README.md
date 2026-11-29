@@ -1,17 +1,26 @@
-# IDS 702 proposal
+# Personality Traits and Past-Year Drug Use
 
-GitHub: https://github.com/qurbanovkenan77-tech/ids702-team-project
+IDS 702 final project by Kanan Gurbanov, Royce Zhang, and Tiye Ngachoko.
 
-## Open and render
+## Research question
 
-1. Extract the whole ZIP. Keep the QMD, `_quarto.yml`, and `data` folder together.
-2. Open `IDS702_Proposal.Rproj` in RStudio, then open `702_Project_Proposal.qmd`.
-3. Click **Render** and wait until RStudio reports that the PDF was created.
+We examined how seven personality traits were associated with the number of drug types adults reported using in the past year. We also asked whether the associations for sensation seeking and impulsivity differed by gender.
 
-The checked PDF is also included for your group to read immediately. **Run All** executes the R chunks and produces their results; it does not assemble the PDF. Setup chunks are intentionally hidden. A final `>` prompt means R is ready for another command.
+## Data and methods
 
-Required software: R, RStudio/Quarto, the R package `knitr`, and a TeX installation that provides XeLaTeX. If a groupmate has not set up PDF rendering, run `install.packages("knitr")` in R and `quarto install tinytex` in a terminal. No extra data downloads are needed.
+We used the UCI *Drug Consumption (Quantified)* survey and analyzed 1,877 adults after excluding eight respondents who reported using Semeron, a fictitious drug. For each respondent, we counted how many of 14 selected drug types they used in the past year. [UCI dataset](https://doi.org/10.24432/C5TC7S)
 
-The document explicitly uses XeLaTeX, and the Quarto project uses this folder for data paths. In RStudio, the first chunk also uses the saved QMD's folder for Run All. There are no personal absolute paths in the shared files.
+We fitted a quasi-Poisson regression to account for overdispersion. The model included all seven personality scores, age group, education level, gender, and gender interactions with sensation seeking and impulsivity.
 
-Both datasets, the original template sections, basic R EDA, and the planned interaction models are retained. No models are fitted. Confirm the team charter and class eligibility of both datasets before submission. The GitHub repository is private, so teammates and the instructor need access.
+## Main findings
+
+- In the primary log-linear model, a one-unit higher sensation-seeking score was associated with a 55.4% higher expected drug-type count among females and a 17.9% higher count among males. The impulsivity association showed little evidence of a gender difference.
+- Adding quadratic terms improved model fit (*p* = 0.00325). The sensation-seeking interaction remained significant (*p* ≈ 0.000020), while the impulsivity interaction remained nonsignificant (*p* = 0.284).
+- The study used self-reported data and recruited participants through referrals, which limits how broadly the estimated associations can be applied.
+
+## Repository files
+
+- [Final report source](IDS702_Final_Project_Report.qmd)
+- [Report draft](IDS702_Final_Project_Draft.qmd)
+- [Drug consumption dataset](data/drug_consumption.data)
+- Course proposal ([PDF](702_Project_Proposal.pdf) and [Quarto source](702_Project_Proposal.qmd))
