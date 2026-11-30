@@ -20,7 +20,37 @@ We fitted a quasi-Poisson regression to account for overdispersion. The model in
 
 ## Repository files
 
+- [Final report PDF](IDS702_Final_Project_Report.pdf)
 - [Final report source](IDS702_Final_Project_Report.qmd)
-- [Report draft](IDS702_Final_Project_Draft.qmd)
 - [Drug consumption dataset](data/drug_consumption.data)
 - Course proposal ([PDF](702_Project_Proposal.pdf) and [Quarto source](702_Project_Proposal.qmd))
+
+## Run the final report
+
+Keep the repository folder together, including `data/`. Open
+`IDS702_Report.Rproj` in RStudio, open `IDS702_Final_Project_Report.qmd`, and
+click **Render**. A QMD is a Quarto document; do not source it as a plain R script.
+The default project render target is the final report.
+
+Required R packages are `tidyverse`, `MASS`, `knitr`, and `rmarkdown`. Install
+missing packages once in the R console:
+
+```r
+install.packages(c("tidyverse", "MASS", "knitr", "rmarkdown"))
+```
+
+PDF rendering requires Quarto and a LaTeX distribution with XeLaTeX. Quarto is
+bundled with current RStudio installations. With Quarto available in Terminal:
+
+```sh
+quarto render IDS702_Final_Project_Report.qmd --to pdf
+```
+
+On macOS, `./RUN_REPORT.command` also checks the standard RStudio-bundled
+Quarto and TinyTeX locations. It does not install software automatically.
+
+The report was successfully rendered and visually checked on November 29,
+2026: five pages, with a two-page stakeholder memo and a three-page technical
+appendix. All analysis code is in the single report QMD. Code and console
+output are hidden in the PDF. The superseded final-report draft was removed;
+the original proposal is retained for reference.

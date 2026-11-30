@@ -2,4 +2,4 @@ project:
   type: default
   execute-dir: project
   render:
-    - 702_Project_Proposal.qmd
+    - IDS702_Final_Project_Report.qmd

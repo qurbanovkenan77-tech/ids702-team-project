@@ -3,6 +3,7 @@ title: "Personality Traits and Past-Year Drug Use"
 subtitle: "Kanan Gurbanov, Royce Zhang, and Tiye Ngachoko"
 format:
   pdf:
+    pdf-engine: xelatex
     documentclass: scrartcl
     papersize: letter
     fontsize: 11pt
