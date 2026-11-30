@@ -1,0 +1,9 @@
+"Model","Gender","Ratio"
+"Primary","Female",1.55436548289946
+"Primary","Male",1.17948737919631
+"Negative binomial","Female",1.60050274872101
+"Negative binomial","Male",1.20949821081739
+"Without cannabis","Female",1.62520864322532
+"Without cannabis","Male",1.1794482977245
+"Country adjusted","Female",1.45729322883361
+"Country adjusted","Male",1.11853572374657

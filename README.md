@@ -54,3 +54,13 @@ The report was successfully rendered and visually checked on November 29,
 appendix. All analysis code is in the single report QMD. Code and console
 output are hidden in the PDF. The superseded final-report draft was removed;
 the original proposal is retained for reference.
+
+## Individual scrollytelling story
+
+[Read Beyond the Count](https://qurbanovkenan77-tech.github.io/ids702-team-project/)
+by Kanan Gurbanov. The story explores personality and the breadth of past-year
+drug use, with interactive comparisons and source notes.
+[Chart source and reproduction instructions](scrollytelling/README.md).
+
+This website is hosted with free GitHub Pages. Publication is separate from
+any CAUSE contest or Canvas submission.
