@@ -151,7 +151,7 @@ We recommend measuring sensation seeking in a local follow-up survey and testing
 
 ## What we found
 
-Researchers have tested personality-focused approaches to drug prevention in adolescents (Conrod et al., 2010). We asked whether the breadth of drug use among adults was associated with sensation seeking (seeking new or exciting experiences), impulsivity (acting without much forethought) or other traits. A one-unit increase is roughly one standard deviation for either score.
+Researchers have tested personality-focused approaches to drug prevention in adolescents (Conrod et al., 2010). In the study that collected the survey we analyzed, drug users scored higher than non-users on neuroticism and openness and lower on agreeableness and conscientiousness (Fehrman et al., 2017). We asked whether the breadth of drug use among adults was associated with sensation seeking (seeking new or exciting experiences), impulsivity (acting without much forethought) or other traits. A one-unit increase is roughly one standard deviation for either score.
 
 @tbl-gender shows the adjusted ratios. For males, a one-unit increase in sensation seeking was associated with `r round(male_ss_pct, 1)`% more drug types on average (95% confidence interval for the ratio `r male_ss_ci`). Both impulsivity intervals included 1. The fixed percentages come from the primary log-linear model. The sensation-seeking difference remained when we allowed for curvature.
 
@@ -169,7 +169,46 @@ memo_table <- data.frame(
 kable(memo_table, booktabs = TRUE, align = "llrr", row.names = FALSE)
 ```
 
-{{< pagebreak >}}
+@fig-ss-gender shows what these ratios mean for a respondent with otherwise typical characteristics. At low sensation-seeking scores, males were expected to use more drug types than females. Because the expected count rose more steeply for females, the gap narrowed as scores increased.
+
+```{r}
+#| label: fig-ss-gender
+#| fig-cap: "Expected number of drug types by sensation-seeking score and gender, from the primary model. Other traits are held at their sample means, age at 18–24 and education at some college (the most common groups). Shaded bands are 95% confidence intervals."
+#| fig-width: 6.3
+#| fig-height: 2.4
+
+# Predict for a typical respondent across the middle 90% of sensation-seeking scores.
+most_common <- function(x) names(which.max(table(x)))
+ss_grid <- seq(quantile(drug$SS, 0.05), quantile(drug$SS, 0.95), length.out = 100)
+ss_profile <- expand_grid(SS = ss_grid, gender = levels(drug$gender)) %>%
+  mutate(
+    gender = factor(gender, levels = levels(drug$gender)),
+    Nscore = mean(drug$Nscore), Escore = mean(drug$Escore),
+    Oscore = mean(drug$Oscore), Ascore = mean(drug$Ascore),
+    Cscore = mean(drug$Cscore), Impulsive = mean(drug$Impulsive),
+    age = factor(most_common(drug$age), levels = levels(drug$age)),
+    education = factor(most_common(drug$education),
+                       levels = levels(drug$education))
+  )
+ss_pred <- predict(model2, newdata = ss_profile, type = "link", se.fit = TRUE)
+ss_profile <- ss_profile %>%
+  mutate(fit = exp(ss_pred$fit),
+         lower = exp(ss_pred$fit - critical * ss_pred$se.fit),
+         upper = exp(ss_pred$fit + critical * ss_pred$se.fit))
+
+gender_colors <- c(Female = "#376777", Male = "#a54d2b")
+ggplot(ss_profile, aes(x = SS, y = fit, color = gender, fill = gender)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  scale_color_manual(values = gender_colors) +
+  scale_fill_manual(values = gender_colors) +
+  labs(x = "Sensation-seeking score", y = "Expected drug types",
+       color = NULL, fill = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top",
+        panel.grid.minor = element_blank(),
+        axis.title.x = element_text(margin = margin(t = 6)))
+```
 
 ## How we did the analysis
 
@@ -193,7 +232,7 @@ ggplot(drug, aes(x = past_year_count)) +
         axis.title.x = element_text(margin = margin(t = 6)))
 ```
 
-We used count regression to estimate these associations, controlling for age, education, gender and the other personality scores. Higher openness and neuroticism were associated with higher expected counts. Higher agreeableness and conscientiousness were associated with lower expected counts in the main model, and the evidence for extraversion was weaker. The sensation-seeking pattern was still visible when we left cannabis out of the count. We found weaker evidence of a gender difference when we looked only at any use of heroin, crack, cocaine or methadone.
+We used count regression to estimate these associations, controlling for age, education, gender and the other personality scores. Higher openness and neuroticism were associated with higher expected counts. Higher agreeableness and conscientiousness were associated with lower expected counts in the main model, matching the pattern Fehrman et al. (2017) reported, and the evidence for extraversion was weaker. The sensation-seeking pattern was still visible when we left cannabis out of the count. We found weaker evidence of a gender difference when we looked only at any use of heroin, crack, cocaine or methadone.
 
 ## What the program should do next
 
@@ -340,7 +379,7 @@ sensitivity <- data.frame(
 kable(sensitivity, booktabs = TRUE, align = "lrrrr", row.names = FALSE)
 ```
 
-@tbl-sensitivity gives expected-count ratios for the first four models. The logistic row gives odds ratios for any past-year use of heroin, crack, cocaine or methadone. Evidence for the sensation-seeking interaction was weaker for this outcome ($p=`r round(pleiad_ss_p, 3)`$). In the count models the association was consistently stronger for females.
+@tbl-sensitivity gives expected-count ratios for the first four models. The logistic row gives odds ratios for any past-year use of heroin, crack, cocaine or methadone, a group of correlated drugs that Fehrman et al. (2017) called the heroin pleiad. Evidence for the sensation-seeking interaction was weaker for this outcome ($p=`r round(pleiad_ss_p, 3)`$). In the count models the association was consistently stronger for females.
 
 {{< pagebreak >}}
 
@@ -418,9 +457,11 @@ Snowball recruitment can create dependence within networks. The data lack recrui
 
 Conrod, P. J., Castellanos-Ryan, N., & Strang, J. (2010). Brief, personality-targeted coping skills interventions and survival as a non–drug user over a 2-year period during adolescence. *Archives of General Psychiatry, 67*(1), 85–93. [doi:10.1001/archgenpsychiatry.2009.173](https://doi.org/10.1001/archgenpsychiatry.2009.173).
 
-Fehrman, E., Egan, V., & Mirkes, E. (2015). *Drug Consumption (Quantified)* [Dataset]. UCI Machine Learning Repository. [doi:10.24432/C5TC7S](https://doi.org/10.24432/C5TC7S).
+Fehrman, E., Egan, V., & Mirkes, E. (2015). *Drug Consumption (Quantified)* \[Dataset\]. UCI Machine Learning Repository. [doi:10.24432/C5TC7S](https://doi.org/10.24432/C5TC7S).
 
-Fehrman, E., & Egan, V. (2016). *Drug consumption, collected online March 2011 to March 2012, English-speaking countries* [Study documentation]. ICPSR. [doi:10.3886/ICPSR36536.v1](https://doi.org/10.3886/ICPSR36536.v1).
+Fehrman, E., & Egan, V. (2016). *Drug consumption, collected online March 2011 to March 2012, English-speaking countries* \[Study documentation\]. ICPSR. [doi:10.3886/ICPSR36536.v1](https://doi.org/10.3886/ICPSR36536.v1).
+
+Fehrman, E., Muhammad, A. K., Mirkes, E. M., Egan, V., & Gorban, A. N. (2017). The five factor model of personality and evaluation of drug consumption risk. In F. Palumbo, A. Montanari, & M. Vichi (Eds.), *Data science*. Springer. [doi:10.1007/978-3-319-55723-6_18](https://doi.org/10.1007/978-3-319-55723-6_18).
 
 ```{=latex}
 \endgroup
