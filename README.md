@@ -49,9 +49,9 @@ quarto render IDS702_Final_Project_Report.qmd --to pdf
 On macOS, `./RUN_REPORT.command` also checks the standard RStudio-bundled
 Quarto and TinyTeX locations. It does not install software automatically.
 
-The report was successfully rendered and visually checked on November 29,
-2026: five pages, with a two-page stakeholder memo and a three-page technical
-appendix. All analysis code is in the single report QMD. Code and console
+The final report was successfully rendered and visually checked on December 8,
+2026: seven pages total, comprising a two-page stakeholder memo, a three-page
+technical appendix, one page of full model estimates, and one page of references. All analysis code is in the single report QMD. Code and console
 output are hidden in the PDF. The superseded final-report draft was removed;
 the original proposal is retained for reference.
 
