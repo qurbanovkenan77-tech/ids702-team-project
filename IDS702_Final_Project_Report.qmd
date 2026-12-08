@@ -11,6 +11,7 @@ format:
     fig-pos: H
     include-in-header:
       text: |
+        \usepackage{needspace}
         \makeatletter
         \renewcommand*{\@maketitle}{%
           \begin{center}
@@ -145,39 +146,67 @@ The lead uses survey results and can commission a local follow-up study.
 
 ## Executive Summary
 
-We analyzed survey data from `r format(nrow(drug), big.mark = ",")` adults to see how personality traits were associated with the number of drug types used in the past year. We also asked whether the associations for sensation seeking and impulsivity differed by gender. In our main model, a one-unit higher sensation-seeking score was associated with a `r round(female_ss_pct, 1)`% higher expected count among females and a `r round(male_ss_pct, 1)`% higher count among males, after adjustment. We found little evidence that the relationship with impulsivity differed by gender.
+We analyzed survey data from `r format(nrow(drug), big.mark = ",")` adults to see which personality traits were linked to how many types of drugs people had used in the past year, and whether those links differed for women and men. We focused on sensation seeking: the tendency to look for new, varied and intense experiences, even when they carry risk. It can be measured with a short questionnaire, and school-based prevention programs that target it, along with three other traits, have been linked to fewer drug-taking events (Conrod et al., 2010).
 
-We recommend measuring sensation seeking in a local follow-up survey and testing whether the gender difference appears there. The current results come from an older volunteer sample and are best used to choose what to study next.
+Among women, each one-point higher score on sensation seeking was associated with `r round(female_ss_pct)`% more types of drugs used in the past year, on average, after accounting for age, education and the other traits. Among men, it was `r round(male_ss_pct)`% more. Both increases, and the difference between women and men, were statistically significant. Impulsivity did not add information once sensation seeking and the other traits were taken into account.
 
-## What we found
+We recommend adding a short questionnaire on sensation seeking at intake to identify participants who may need more targeted support, and checking the pattern among the program's own participants.
 
-Researchers have tested personality-focused approaches to drug prevention in adolescents (Conrod et al., 2010). In the study that collected the survey we analyzed, drug users scored higher than non-users on neuroticism and openness and lower on agreeableness and conscientiousness (Fehrman et al., 2017). We asked whether the breadth of drug use among adults was associated with sensation seeking (seeking new or exciting experiences), impulsivity (acting without much forethought) or other traits. A one-unit increase is roughly one standard deviation for either score.
+## Key Results
 
-@tbl-gender shows the adjusted ratios. For males, a one-unit increase in sensation seeking was associated with `r round(male_ss_pct, 1)`% more drug types on average (95% confidence interval for the ratio `r male_ss_ci`). Both impulsivity intervals included 1. The fixed percentages come from the primary log-linear model. The sensation-seeking difference remained when we allowed for curvature.
+In the study that collected this survey, drug users scored higher than non-users on neuroticism and openness and lower on agreeableness and conscientiousness (Fehrman et al., 2017). Our results matched that pattern (@fig-traits). People with higher openness reported about `r round(100 * (exp(coef(model2)["Oscore"]) - 1))`% more drug types per one-point higher score, and people with higher neuroticism about `r round(100 * (exp(coef(model2)["Nscore"]) - 1))`% more. People with higher agreeableness or conscientiousness reported about 5% fewer. Extraversion showed no clear link. For women, sensation seeking had the strongest link of any trait. For men, its link was about as strong as openness.
 
 ```{r}
-#| label: tbl-gender
-#| tbl-cap: "Adjusted expected-count ratios per one-unit higher personality score."
+#| label: fig-traits
+#| fig-cap: "Percent change in the expected number of drug types used in the past year for each one-point higher trait score, after accounting for age, education, gender and the other traits. Lines show 95% confidence intervals; intervals that cross zero show no clear link."
+#| fig-width: 6.3
+#| fig-height: 2.9
 
-memo_table <- data.frame(
-  Trait = gender_results$Trait,
-  Gender = gender_results$Gender,
-  Ratio = sprintf("%.3f", gender_results$Ratio),
-  "95% CI" = gender_results$CI,
-  check.names = FALSE
-)
-kable(memo_table, booktabs = TRUE, align = "llrr", row.names = FALSE)
+trait_names <- c(Oscore = "Openness", Nscore = "Neuroticism",
+                 Escore = "Extraversion", Ascore = "Agreeableness",
+                 Cscore = "Conscientiousness")
+trait_est <- coef(summary(model2))[names(trait_names), ]
+trait_plot <- bind_rows(
+  tibble(Label = unname(trait_names), Group = "Everyone",
+         Ratio = exp(trait_est[, 1]),
+         Lower = exp(trait_est[, 1] - critical * trait_est[, 2]),
+         Upper = exp(trait_est[, 1] + critical * trait_est[, 2])),
+  tibble(Label = paste0(gender_results$Trait, ", ",
+                        ifelse(gender_results$Gender == "Female", "women", "men")),
+         Group = ifelse(gender_results$Gender == "Female", "Women", "Men"),
+         Ratio = gender_results$Ratio,
+         Lower = gender_results$Lower,
+         Upper = gender_results$Upper)
+) %>%
+  mutate(across(c(Ratio, Lower, Upper), ~ 100 * (.x - 1)),
+         Label = factor(Label, levels = rev(Label)),
+         Group = factor(Group, levels = c("Everyone", "Women", "Men")))
+
+ggplot(trait_plot, aes(x = Ratio, y = Label, color = Group)) +
+  geom_vline(xintercept = 0, linetype = 2, color = "gray55") +
+  geom_linerange(aes(xmin = Lower, xmax = Upper), linewidth = 0.8) +
+  geom_point(size = 2) +
+  scale_color_manual(values = c(Everyone = "gray35", Women = "#376777",
+                                Men = "#a54d2b")) +
+  scale_x_continuous(breaks = seq(-10, 70, by = 10)) +
+  labs(x = "% change in expected number of drug types",
+       y = NULL, color = NULL) +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top",
+        panel.grid.minor = element_blank(),
+        panel.grid.major.y = element_blank(),
+        axis.title.x = element_text(margin = margin(t = 6)))
 ```
 
-@fig-ss-gender shows what these ratios mean for a respondent with otherwise typical characteristics. At low sensation-seeking scores, males were expected to use more drug types than females. Because the expected count rose more steeply for females, the gap narrowed as scores increased.
+@fig-ss-gender shows what the results for sensation seeking mean for a respondent with otherwise typical characteristics. At low scores on sensation seeking, men were expected to use more types of drugs than women. Because expected use rose more steeply with sensation seeking for women, the gap narrowed as scores increased.
 
 ```{r}
 #| label: fig-ss-gender
-#| fig-cap: "Expected number of drug types by sensation-seeking score and gender, from the primary model. Other traits are held at their sample means, age at 18–24 and education at some college (the most common groups). Shaded bands are 95% confidence intervals."
+#| fig-cap: "Expected number of drug types used in the past year by score on sensation seeking, for women and men. Other traits are held at their sample means, age at 18–24 and education at some college (the most common groups). Shaded bands are 95% confidence intervals."
 #| fig-width: 6.3
 #| fig-height: 2.4
 
-# Predict for a typical respondent across the middle 90% of sensation-seeking scores.
+# Predict for a typical respondent across the middle 90% of sensation seeking scores.
 most_common <- function(x) names(which.max(table(x)))
 ss_grid <- seq(quantile(drug$SS, 0.05), quantile(drug$SS, 0.95), length.out = 100)
 ss_profile <- expand_grid(SS = ss_grid, gender = levels(drug$gender)) %>%
@@ -200,9 +229,9 @@ gender_colors <- c(Female = "#376777", Male = "#a54d2b")
 ggplot(ss_profile, aes(x = SS, y = fit, color = gender, fill = gender)) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.18, color = NA) +
   geom_line(linewidth = 0.9) +
-  scale_color_manual(values = gender_colors) +
-  scale_fill_manual(values = gender_colors) +
-  labs(x = "Sensation-seeking score", y = "Expected drug types",
+  scale_color_manual(values = gender_colors, labels = c("Women", "Men")) +
+  scale_fill_manual(values = gender_colors, labels = c("Women", "Men")) +
+  labs(x = "Score on sensation seeking", y = "Expected drug types",
        color = NULL, fill = NULL) +
   theme_minimal(base_size = 11) +
   theme(legend.position = "top",
@@ -210,33 +239,21 @@ ggplot(ss_profile, aes(x = SS, y = fit, color = gender, fill = gender)) +
         axis.title.x = element_text(margin = margin(t = 6)))
 ```
 
-## How we did the analysis
+Impulsivity was not clearly linked to how many types of drugs people used, for either women or men. This does not mean impulsive people use fewer drugs: impulsivity and sensation seeking tend to go together, and once sensation seeking is known, impulsivity adds little. The difference between women and men for sensation seeking held up when we checked the results in several other ways, including leaving out cannabis, the most commonly used drug. It was weaker when we looked only at whether people had used heroin, crack, cocaine or methadone.
 
-We used the UCI *Drug Consumption (Quantified)* survey (Fehrman et al., 2015). Respondents reported when they last used each substance. We counted use of up to 14 types within the past year, excluding alcohol, caffeine, chocolate and nicotine. Respondents averaged `r round(mean_count, 2)` types, and `r round(100 * zero_observed, 1)`% reported zero of the selected types (@fig-count). Cannabis was the most common at `r round(100 * cannabis_use, 1)`%.
+The largest differences were by age: each older age group reported fewer drug types, and adults 65 and older reported about `r round(100 * (1 - exp(coef(model2)["age65+"])))`% fewer than adults aged 18–24 with the same traits.
 
-```{r}
-#| label: fig-count
-#| fig-cap: "Number of selected drug types used in the past year, among the cleaned survey sample."
-#| fig-width: 6.3
-#| fig-height: 2.48
+## Data and Methods
 
-ggplot(drug, aes(x = past_year_count)) +
-  geom_histogram(binwidth = 1, boundary = -0.5, fill = "#376777",
-                 color = "white", linewidth = 0.25) +
-  scale_x_continuous(breaks = 0:14, limits = c(-0.6, 14.6)) +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.06))) +
-  labs(x = "Number of drug types", y = "Respondents") +
-  theme_minimal(base_size = 11) +
-  theme(panel.grid.minor = element_blank(),
-        panel.grid.major.x = element_blank(),
-        axis.title.x = element_text(margin = margin(t = 6)))
-```
+We used the UCI *Drug Consumption (Quantified)* survey (Fehrman et al., 2015), an anonymous online survey of adults, mostly from the United Kingdom and United States, collected in 2011–2012. Respondents reported when they last used each of 14 drug types, not counting alcohol, caffeine, chocolate and nicotine. We counted how many they had used in the past year. Respondents used `r round(mean_count, 1)` types on average, `r round(100 * zero_observed)`% used none, and cannabis was the most common (`r round(100 * cannabis_use)`%).
 
-We used count regression to estimate these associations, controlling for age, education, gender and the other personality scores. Higher openness and neuroticism were associated with higher expected counts. Higher agreeableness and conscientiousness were associated with lower expected counts in the main model, matching the pattern Fehrman et al. (2017) reported, and the evidence for extraversion was weaker. The sensation-seeking pattern was still visible when we left cannabis out of the count. We found weaker evidence of a gender difference when we looked only at any use of heroin, crack, cocaine or methadone.
+We used a regression model for counts. It compares people of the same age group, education level and gender who have the same scores on the other traits, and it lets the links for sensation seeking and impulsivity differ between women and men. On each trait's scale, one point is about one standard deviation.
 
-## What the program should do next
+## Recommendations
 
-Include a brief sensation-seeking scale in a local survey and collect both which substances people used and how often they used them. Recruit beyond existing program participants so the next study can better represent the county. If the link is replicated, the program could test whether prevention messages that address novelty seeking improve engagement. The original survey relied on volunteers and self-report, so the estimates describe the survey sample. A count of types used also gives each substance equal weight and measures breadth of use.
+Add a short questionnaire on sensation seeking at intake to flag participants who are likely to be using several types of drugs, and offer them personality-targeted sessions like those Conrod et al. (2010) tested. Screening is most informative for women, whose expected drug use rose most steeply with sensation seeking. Men reported more drug types even at low scores, so general programming should still include them.
+
+These are associations from one survey; they do not show that sensation seeking causes drug use. The results come from an older volunteer survey of mostly UK and US adults who reported their own drug use. The count also treats every drug type equally, regardless of harm. Before relying on screening widely, add the questionnaire to a local survey and check that the same pattern appears among the program's own participants.
 
 {{< pagebreak >}}
 
@@ -246,9 +263,48 @@ Include a brief sensation-seeking scale in a local survey and collect both which
 
 The public UCI file contains `r format(nrow(raw), big.mark = ",")` records from an anonymous online survey conducted from March 2011 to March 2012 using snowball sampling (Fehrman et al., 2015; Fehrman & Egan, 2016). Each record represents an adult respondent. There were no missing values or duplicate IDs. We excluded `r nrow(raw) - nrow(drug)` respondents who reported ever using the fictitious drug Semeron, leaving `r format(nrow(drug), big.mark = ",")` adults (`r sum(drug$gender == "Female")` female and `r sum(drug$gender == "Male")` male). The original sample primarily came from the United Kingdom (55%) and United States (30%), which limits its relevance to any one county.
 
-For each substance, use in the last year, month, week or day counted as past-year use. We summed the indicators for amphetamines, amyl nitrite, benzodiazepines, cannabis, cocaine, crack, ecstasy, heroin, ketamine, legal highs, LSD, methadone, magic mushrooms and volatile substances. The possible range was 0–14, and the observed range was 0–`r max(drug$past_year_count)`.
+For each substance, use in the last year, month, week or day counted as past-year use. We summed the indicators for amphetamines, amyl nitrite, benzodiazepines, cannabis, cocaine, crack, ecstasy, heroin, ketamine, legal highs, LSD, methadone, magic mushrooms and volatile substances. The possible range was 0–14, and the observed range was 0–`r max(drug$past_year_count)`. @fig-count shows the distribution: `r round(100 * zero_observed, 1)`% reported none of the selected types.
 
-The five-factor traits came from the NEO-FFI-R. Impulsivity came from the BIS-11 and sensation seeking from the ImpSS scale. We used the dataset's transformed scores. For sensation seeking and impulsivity, the sample standard deviations were `r round(sd(drug$SS), 3)` and `r round(sd(drug$Impulsive), 3)` and their correlation was `r round(cor(drug$SS, drug$Impulsive), 2)`. Including both scores lets us estimate each association conditional on the other. Age and education were included as categorical covariates, with age 18–24 and leaving school before age 16 as reference levels.
+```{r}
+#| label: fig-count
+#| fig-cap: "Number of selected drug types used in the past year, among the cleaned survey sample. Labels above the bars give the number of respondents and the percentage of the sample."
+#| fig-width: 6.3
+#| fig-height: 2.8
+
+# Count and percentage of respondents at each drug-type count.
+count_labels <- drug %>%
+  count(past_year_count) %>%
+  mutate(label = sprintf("%d\n(%.1f%%)", n, 100 * n / sum(n)))
+
+ggplot(drug, aes(x = past_year_count)) +
+  geom_histogram(binwidth = 1, boundary = -0.5, fill = "#376777",
+                 color = "white", linewidth = 0.25) +
+  geom_text(data = count_labels, aes(x = past_year_count, y = n, label = label),
+            vjust = -0.25, size = 2.3, lineheight = 0.85, color = "gray25") +
+  scale_x_continuous(breaks = 0:14, limits = c(-0.6, 14.6)) +
+  scale_y_continuous(breaks = seq(0, 700, by = 100),
+                     expand = expansion(mult = c(0, 0.16))) +
+  labs(x = "Number of drug types used in the past year", y = "Respondents") +
+  theme_minimal(base_size = 11) +
+  theme(panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank(),
+        axis.title.x = element_text(margin = margin(t = 6)))
+```
+
+```{r}
+#| label: trait-vif
+#| include: false
+
+# Variance inflation factor for each trait, given the other traits and covariates.
+trait_vars <- c("Nscore", "Escore", "Oscore", "Ascore", "Cscore", "Impulsive", "SS")
+trait_vif <- sapply(trait_vars, function(v) {
+  f <- reformulate(c(setdiff(trait_vars, v), "gender", "age", "education"),
+                   response = v)
+  1 / (1 - summary(lm(f, data = drug))$r.squared)
+})
+```
+
+The personality scores come from the three questionnaires the original survey administered, which were the only personality measures available (Fehrman et al., 2017). Neuroticism, extraversion, openness, agreeableness and conscientiousness came from the revised NEO Five-Factor Inventory, a 60-item questionnaire (NEO-FFI-R; McCrae & Costa, 2004). Impulsivity came from the Barratt Impulsiveness Scale (BIS-11; Patton et al., 1995). Sensation seeking came from the Impulsive Sensation Seeking scale of the Zuckerman–Kuhlman Personality Questionnaire (ImpSS; Zuckerman et al., 1993). We used the quantified scores supplied with the dataset, which are centered near zero; higher scores indicate more of each trait. For sensation seeking and impulsivity, the sample standard deviations were `r round(sd(drug$SS), 3)` and `r round(sd(drug$Impulsive), 3)` and their correlation was `r round(cor(drug$SS, drug$Impulsive), 2)`. Including both scores lets us estimate each association conditional on the other. To check whether overlap among the trait scores inflated the standard errors (multicollinearity), we computed variance inflation factors from the main-effects predictors. They ranged from `r sprintf("%.2f", min(trait_vif))` to `r sprintf("%.2f", max(trait_vif))` (`r sprintf("%.2f", trait_vif["SS"])` for sensation seeking), well below the common threshold of 5. Age and education were included as categorical covariates, with age 18–24 and leaving school before age 16 as reference levels.
 
 ## Model and inference
 
@@ -267,7 +323,7 @@ ss_lower <- exp(ss_interaction[1] - critical * ss_interaction[2])
 ss_upper <- exp(ss_interaction[1] + critical * ss_interaction[2])
 ```
 
-We started with Poisson regression with a log link because the outcome is a count. The primary quasi-Poisson model uses the same mean specification:
+We started with Poisson regression with a log link because the outcome is a count; with a log link, each predictor multiplies the expected count. The primary quasi-Poisson model uses the same mean specification:
 
 $$
 \log(\mu_i)=\beta_0+\sum_{j=1}^{7}\beta_jP_{ij}+\beta_GG_i+
@@ -277,9 +333,9 @@ $$
 
 Here $\mu_i$ is the expected count, $P_{ij}$ are the seven trait scores, $G_i$ indicates male gender, and $A_i$ and $E_i$ are age and education indicators. The interactions of sensation seeking $S_i$ and impulsivity $I_i$ with gender allow both associations to differ by gender. The model assumes independent observations, no perfect collinearity and a correctly specified conditional log mean, with conditional variance proportional to the mean.
 
-A quasi-Poisson F test of $H_0:\delta_S=\delta_I=0$ gave $F(2, `r df.residual(model2)`)=`r round(interaction_test[2, "F"], 3)`$ ($p<0.001$). This gives evidence that at least one of the associations differs by gender. The male-to-female ratio of the sensation-seeking count ratios was `r round(ss_ratio, 3)` (95% CI `r sprintf("%.3f–%.3f", ss_lower, ss_upper)`). The impulsivity interaction had $p=`r round(imp_interaction[4], 3)`$. @tbl-full gives all estimates. We tested individual coefficients on the log scale at the 0.05 level without a multiple-testing adjustment.
+A quasi-Poisson F test of $H_0:\delta_S=\delta_I=0$, which asks whether both links are the same for women and men, gave $F(2, `r df.residual(model2)`)=`r round(interaction_test[2, "F"], 3)`$ ($p<0.001$). This gives evidence that at least one of the associations differs by gender. The exponentiated sensation seeking interaction was `r round(ss_ratio, 3)` (95% CI `r sprintf("%.3f–%.3f", ss_lower, ss_upper)`): the multiplicative change in the expected count per one-unit higher score on sensation seeking was about `r round(100 * (1 - ss_ratio))`% smaller for men than for women. The impulsivity interaction had $p=`r round(imp_interaction[4], 3)`$. We tested individual coefficients on the log scale at the 0.05 level without a multiple-testing adjustment.
 
-We used the delta method for standard errors on the exponential scale and exponentiated the log-scale Wald interval endpoints. For @tbl-gender, we refit the same model with male as the reference group to get the male slopes and intervals.
+@tbl-full, in the Appendix, gives every estimate on the log scale, with its standard error, and exponentiated, with a 95% confidence interval formed by exponentiating the log-scale interval. An exponentiated estimate is the multiplicative change in the expected number of drug types per one-unit higher score. For example, `r sprintf("%.3f", exp(coef(model2)["Oscore"]))` for openness means `r round(100 * (exp(coef(model2)["Oscore"]) - 1), 1)`% more drug types. Because of the interaction, the sensation seeking estimate for men combines the main effect and the interaction: $\exp(`r sprintf("%.3f", coef(model2)["SS"])` `r sprintf("%+.3f", coef(model2)["SS:genderMale"])`)=\exp(`r sprintf("%.3f", sum(coef(model2)[c("SS", "SS:genderMale")]))`)=`r sprintf("%.3f", exp(sum(coef(model2)[c("SS", "SS:genderMale")])))`$, or `r round(male_ss_pct, 1)`% more drug types per one-unit higher score. To get standard errors and intervals for the male estimates, we refit the same model with men as the reference group. They appear in the last two rows of @tbl-full.
 
 {{< pagebreak >}}
 
@@ -301,7 +357,7 @@ above_nb <- mean(pnbinom(14, mu = fitted(model3),
                          size = model3$theta, lower.tail = FALSE))
 ```
 
-The Poisson Pearson dispersion estimate was `r round(dispersion, 3)`, and the residual plot showed large positive residuals for some observations with small fitted counts (@fig-diagnostics). We used quasi-Poisson to allow $\mathrm{Var}(Y_i\mid X_i)=\phi\mu_i$. The estimates were the same as for Poisson and the standard errors were `r sprintf("%.2f", sqrt(dispersion))` times as large. The largest Cook's distance was `r round(max(cooks_d), 3)`. We kept those observations because we had no evidence of a recording error.
+A Poisson model assumes the variance of the count equals its mean. The Pearson dispersion estimate, which compares the observed spread of the counts with the spread a Poisson model expects, was `r round(dispersion, 3)`: our counts varied about `r round(dispersion, 1)` times as much as the model assumes. The residual plot in @fig-diagnostics shows the same thing: some respondents whom the model expected to use few drug types reported many more. We therefore used quasi-Poisson regression, which keeps the same model for the mean but lets the variance be a multiple of it, $\mathrm{Var}(Y_i\mid X_i)=\phi\mu_i$, where $\phi$ is estimated from the data. The estimates were the same as for Poisson, but the standard errors were `r sprintf("%.2f", sqrt(dispersion))` times as large, so the confidence intervals are wider and account for the extra variation. Cook's distance measures how much the estimates would change if one respondent were removed. The largest was `r round(max(cooks_d), 3)`, well below the common cutoff of 1, so no single respondent drove the results. We kept all observations because we had no evidence of a recording error.
 
 ```{r}
 #| label: fig-diagnostics
@@ -321,7 +377,7 @@ plot(cooks_d, type = "h", col = "#376777",
 par(old_par)
 ```
 
-The negative binomial fit predicted `r round(100 * zero_nb, 1)`% zeros, closer to the observed `r round(100 * zero_observed, 1)`% than Poisson's `r sprintf("%.1f", 100 * zero_poisson)`%. Both assigned probability to counts above 14 (on average `r round(100 * above_poisson, 2)`% for Poisson and `r round(100 * above_nb, 2)`% for negative binomial). We used quasi-Poisson for inference about the conditional mean.
+We also fit a negative binomial model, another common model for counts that vary more than Poisson allows. It predicted `r round(100 * zero_nb, 1)`% zeros, closer to the observed `r round(100 * zero_observed, 1)`% than Poisson's `r sprintf("%.1f", 100 * zero_poisson)`%. Both assigned probability to counts above 14 (on average `r round(100 * above_poisson, 2)`% for Poisson and `r round(100 * above_nb, 2)`% for negative binomial). We kept quasi-Poisson as the primary model because our question is about the average count, and used the negative binomial model as a check.
 
 ```{r}
 #| label: quadratic-sensitivity
@@ -335,11 +391,18 @@ ss_quad_p <- quad_coefs["SS:genderMale", 4]
 imp_quad_p <- quad_coefs["genderMale:Impulsive", 4]
 ```
 
-**Nonlinearity.** Adding squared terms for both focal scores (with curvature shared across genders for each trait) improved fit ($F(2, `r df.residual(model_quad)`)=`r round(quad_test[2, "F"], 2)`$, $p=`r round(quad_test[2, "Pr(>F)"], 5)`$). The sensation-seeking interaction remained negative and significant ($p=`r sprintf("%.6f", ss_quad_p)`$), and the impulsivity interaction remained nonsignificant ($p=`r round(imp_quad_p, 3)`$). We use the log-linear model to summarize each association with one percentage per group. In the quadratic model, the percentage change depends on the starting score. The sensation-seeking interaction holds up in both models.
+**Nonlinearity.** The primary model assumes each one-unit increase in a score has the same multiplicative effect at every level of the score. To check this, we added squared terms for sensation seeking and impulsivity, which let each link curve (with the same curvature for women and men). This improved fit ($F(2, `r df.residual(model_quad)`)=`r round(quad_test[2, "F"], 2)`$, $p=`r round(quad_test[2, "Pr(>F)"], 5)`$). The sensation seeking interaction remained negative and significant ($p=`r sprintf("%.6f", ss_quad_p)`$), and the impulsivity interaction remained nonsignificant ($p=`r round(imp_quad_p, 3)`$). We kept the simpler model without squared terms so that each association can be summarized with one percentage per group; with squared terms, the percentage change depends on the starting score. The sensation seeking interaction holds up in both models.
+
+**Alternative models.** We refit the primary model four ways to check whether the gender difference depended on our modeling choices. The negative binomial model handles the extra variation in the counts with a different variance assumption. The cannabis-excluded model drops the most common drug from the count, so the result cannot be driven by cannabis alone. The country model adds country of residence, because most respondents came from the United Kingdom or United States. The four-drug model is a logistic regression for any past-year use of heroin, crack, cocaine or methadone, a group of correlated drugs that Fehrman et al. (2017) called the heroin pleiad. All four use the same predictors and interactions as the primary model.
+
+```{=latex}
+% Keep Table 2 and its caption on one page.
+\Needspace{15\baselineskip}
+```
 
 ```{r}
 #| label: tbl-sensitivity
-#| tbl-cap: "Sensation-seeking ratios by gender and p-values for the gender interactions with each trait."
+#| tbl-cap: "Exponentiated sensation seeking estimates for women and men in each model, with p-values for the gender interactions. Count models show the multiplicative change in the expected count per one-unit higher score; the logistic model shows odds ratios."
 
 model_no_cannabis <- update(model2, no_cannabis ~ .)
 model_country <- update(model2, . ~ . + country)
@@ -369,21 +432,25 @@ slopes <- rbind(
 sensitivity <- data.frame(
   Model = c("Primary quasi-Poisson", "Negative binomial", "Cannabis excluded",
             "Country included", "Four-drug outcome (logistic)"),
-  "Female ratio" = sprintf("%.3f", exp(slopes[, 1])),
-  "Male ratio" = sprintf("%.3f", exp(slopes[, 1] + slopes[, 2])),
-  "Sensation seeking" = format.pval(sensitivity_p[, 1], digits = 2, eps = 0.001),
-  Impulsivity = sprintf("%.3f", sensitivity_p[, 2]),
+  Women = sprintf("%.3f", exp(slopes[, 1])),
+  Men = sprintf("%.3f", exp(slopes[, 1] + slopes[, 2])),
+  "p: Sens. seeking × male" = format.pval(sensitivity_p[, 1], digits = 2, eps = 0.001),
+  "p: Impulsivity × male" = sprintf("%.3f", sensitivity_p[, 2]),
   check.names = FALSE
 )
 
 kable(sensitivity, booktabs = TRUE, align = "lrrrr", row.names = FALSE)
 ```
 
-@tbl-sensitivity gives expected-count ratios for the first four models. The logistic row gives odds ratios for any past-year use of heroin, crack, cocaine or methadone, a group of correlated drugs that Fehrman et al. (2017) called the heroin pleiad. Evidence for the sensation-seeking interaction was weaker for this outcome ($p=`r round(pleiad_ss_p, 3)`$). In the count models the association was consistently stronger for females.
+For example, with cannabis excluded, each one-unit higher score on sensation seeking was associated with `r round(100 * (exp(slopes[3, 1]) - 1), 1)`% more drug types for women and `r round(100 * (exp(slopes[3, 1] + slopes[3, 2]) - 1), 1)`% more for men. In every count model the association was stronger for women, and the interaction had $p<0.001$. For the four-drug outcome, each one-unit higher score multiplied the odds of any use by `r sprintf("%.3f", exp(slopes[5, 1]))` for women and `r sprintf("%.3f", exp(slopes[5, 1] + slopes[5, 2]))` for men, but evidence for the gender difference was weaker ($p=`r round(pleiad_ss_p, 3)`$).
+
+## Limitations and next steps
+
+Snowball recruitment, where respondents invite people they know, can create dependence within networks. The data lack recruitment-chain identifiers and sampling weights, and quasi-Poisson inference still assumes independence. Recall error and unmeasured confounding may affect the estimates. A probability sample with site identifiers would help us account for clustering and fit flexible curves by gender.
 
 {{< pagebreak >}}
 
-## Full primary model estimates
+# Appendix: Full Model Estimates
 
 ```{=latex}
 \begingroup\small
@@ -392,7 +459,7 @@ kable(sensitivity, booktabs = TRUE, align = "lrrrr", row.names = FALSE)
 
 ```{r}
 #| label: tbl-full
-#| tbl-cap: "Quasi-Poisson estimates, standard errors and 95% intervals on the exponential scale."
+#| tbl-cap: "Quasi-Poisson estimates on the log scale (with standard errors) and exponentiated (with 95% confidence intervals). The last two rows come from the same model refit with men as the reference group."
 
 # Give the model terms readable labels in the table.
 term_labels <- c(
@@ -421,35 +488,33 @@ term_labels <- c(
   "educationmaster's degree" = "Education, master's degree",
   "educationdoctorate" = "Education, doctorate"
 )
-b <- b[names(term_labels), ]
+# Add the male slopes (main effect + interaction) from the male-reference refit.
+b_full <- rbind(b[names(term_labels), ], male[c("SS", "Impulsive"), ])
+full_labels <- c(unname(term_labels),
+                 "Sensation seeking (male)", "Impulsivity (male)")
 
-estimate <- exp(b[, 1])
-se <- estimate * b[, 2]  # Delta method on the exponential scale
-lower <- exp(b[, 1] - critical * b[, 2])
-upper <- exp(b[, 1] + critical * b[, 2])
-p_value <- ifelse(b[, 4] < 0.001, "<0.001", sprintf("%.3f", b[, 4]))
+lower <- exp(b_full[, 1] - critical * b_full[, 2])
+upper <- exp(b_full[, 1] + critical * b_full[, 2])
+p_value <- ifelse(b_full[, 4] < 0.001, "<0.001", sprintf("%.3f", b_full[, 4]))
 
 results <- data.frame(
-  Term = unname(term_labels),
-  Estimate = sprintf("%.3f", estimate),
-  SE = sprintf("%.3f", se),
+  Term = full_labels,
+  "Log estimate" = sprintf("%.3f", b_full[, 1]),
+  SE = sprintf("%.3f", b_full[, 2]),
+  "exp(estimate)" = sprintf("%.3f", exp(b_full[, 1])),
   "95% CI" = sprintf("%.3f–%.3f", lower, upper),
   "p-value" = p_value,
   check.names = FALSE
 )
 
-kable(results, booktabs = TRUE, align = "lrrrr", row.names = FALSE)
+kable(results, booktabs = TRUE, align = "lrrrrr", row.names = FALSE)
 ```
 
 ```{=latex}
 \endgroup
 ```
 
-## Limitations and next steps
-
-Snowball recruitment can create dependence within networks. The data lack recruitment-chain identifiers and sampling weights, and quasi-Poisson inference still assumes independence. Recall error and unmeasured confounding may affect the estimates. A probability sample with site identifiers would help us account for clustering and fit flexible curves by gender.
-
-## References
+# References
 
 ```{=latex}
 \begingroup\small
@@ -462,6 +527,12 @@ Fehrman, E., Egan, V., & Mirkes, E. (2015). *Drug Consumption (Quantified)* \[Da
 Fehrman, E., & Egan, V. (2016). *Drug consumption, collected online March 2011 to March 2012, English-speaking countries* \[Study documentation\]. ICPSR. [doi:10.3886/ICPSR36536.v1](https://doi.org/10.3886/ICPSR36536.v1).
 
 Fehrman, E., Muhammad, A. K., Mirkes, E. M., Egan, V., & Gorban, A. N. (2017). The five factor model of personality and evaluation of drug consumption risk. In F. Palumbo, A. Montanari, & M. Vichi (Eds.), *Data science*. Springer. [doi:10.1007/978-3-319-55723-6_18](https://doi.org/10.1007/978-3-319-55723-6_18).
+
+McCrae, R. R., & Costa, P. T. (2004). A contemplated revision of the NEO Five-Factor Inventory. *Personality and Individual Differences, 36*(3), 587–596. [doi:10.1016/S0191-8869(03)00118-1](https://doi.org/10.1016/S0191-8869(03)00118-1).
+
+Patton, J. H., Stanford, M. S., & Barratt, E. S. (1995). Factor structure of the Barratt Impulsiveness Scale. *Journal of Clinical Psychology, 51*(6), 768–774.
+
+Zuckerman, M., Kuhlman, D. M., Joireman, J., Teta, P., & Kraft, M. (1993). A comparison of three structural models for personality: The Big Three, the Big Five, and the Alternative Five. *Journal of Personality and Social Psychology, 65*(4), 757–768. [doi:10.1037/0022-3514.65.4.757](https://doi.org/10.1037/0022-3514.65.4.757).
 
 ```{=latex}
 \endgroup
