@@ -27,9 +27,11 @@ We fitted a quasi-Poisson regression to account for overdispersion. The model in
 
 ## Run the final report
 
-Keep the repository folder together, including `data/`. Open
-`IDS702_Report.Rproj` in RStudio, open `IDS702_Final_Project_Report.qmd`, and
-click **Render**. A QMD is a Quarto document; do not source it as a plain R script.
+Open `IDS702_Report.Rproj` in RStudio, open
+`IDS702_Final_Project_Report.qmd`, and click **Render**. The QMD can also be
+rendered on its own: it includes a compressed copy of the exact public dataset
+and uses that copy if `data/drug_consumption.data` is absent. No internet
+connection or separate data download is needed. A checksum verifies the input. A QMD is a Quarto document; do not source it as a plain R script.
 The default project render target is the final report.
 
 Required R packages are `tidyverse`, `MASS`, `knitr`, and `rmarkdown`. Install
@@ -64,3 +66,8 @@ drug use, with interactive comparisons and source notes.
 
 This website is hosted with free GitHub Pages. Publication is separate from
 any CAUSE contest or Canvas submission.
+
+The standalone QMD was tested on December 9, 2026 in a separate folder with
+no data file and no network access. It rendered the same seven-page PDF; all
+report text, model results, and rendered page images were unchanged. R, the
+listed R packages, Quarto, and XeLaTeX are still required.
